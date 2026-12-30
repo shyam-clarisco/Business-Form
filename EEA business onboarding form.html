@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EEA business onboarding form</title>
+<meta name="claude:search" content="Clickable prototype of a business onboarding (KYB) form for a corporate banking app. Choosing any of the 30 EEA countries changes the labels, formats, legal forms and extra fields. A live panel shows the record that is stored, and a table compares all countries. White form with soft lilac-grey fields.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reddit+Sans:wght@400;500;700&family=Reddit+Mono:wght@400;500&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14122a);--ink:light-dark(#12102b,#f3f1ff);--soft:light-dark(#5d5977,#b3aecd);--field:light-dark(#f3f2f7,#232040);--mark:light-dark(#ffefb8,#4a3d12);--panel:light-dark(#12102b,#0b0a1a);--err:light-dark(#b3202c,#ff9ba0);--warn:light-dark(#7d5200,#f3c864);--btn:light-dark(#12102b,#f3f1ff);--btnink:light-dark(#fff,#12102b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Reddit Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.1;margin:0;font-weight:700}h1{font-size:clamp(30px,5vw,40px)}h2{font-size:24px}
+p{margin:0}.wrap{max-width:1160px;margin:auto;padding:clamp(24px,4vw,48px) max(16px,3vw)}
+input,select,button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid light-dark(#6a5cff,#a79dff);outline-offset:2px}
+.mono{font-family:"Reddit Mono",ui-monospace,monospace}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(28px,4vw,56px);align-items:start}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+.intro{color:var(--soft);margin:8px 0 24px}
+form{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px 12px}
+.f{grid-column:span 12}.w3{grid-column:span 3}.w4{grid-column:span 4}.w5{grid-column:span 5}.w6{grid-column:span 6}.w7{grid-column:span 7}.w8{grid-column:span 8}
+@media(max-width:480px){.w3,.w4{grid-column:span 5}.w8{grid-column:span 7}}
+.f label{display:block;font-size:14px;color:var(--soft);margin-bottom:6px}
+.f input:not([type=file]),.f select{width:100%;height:50px;border:0;border-radius:3px;background:var(--field);padding:0 14px;font-size:16px}
+.f select{appearance:none;padding-right:36px;text-overflow:ellipsis;background-image:linear-gradient(45deg,transparent 50%,var(--soft) 50%),linear-gradient(-45deg,transparent 50%,var(--soft) 50%);background-size:6px 6px;background-repeat:no-repeat;background-position:right 20px center,right 14px center}
+.f option{background:var(--bg);color:var(--ink)}
+.f input[readonly]{color:var(--soft)}
+#country{font-weight:700;box-shadow:inset 0 0 0 2px var(--ink)}
+.hl .v input:not([type=file]),.hl .v select,.hl .v .file{background-color:var(--mark)}
+.note{font-size:14px;color:var(--soft);margin-top:5px}.note.err{color:var(--err)}.note.warn{color:var(--warn)}
+.c{grid-column:span 12;display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer;margin-block:-10px}
+input[type=checkbox]{width:20px;height:20px;accent-color:light-dark(#12102b,#a79dff);flex:none;margin:0}
+.sub{grid-column:span 12;font-size:18px;font-weight:700;margin:8px 0 -4px}
+.file{display:flex;align-items:center;gap:12px;min-height:50px;background:var(--field);border-radius:3px;padding:8px 14px}
+.file input{width:100%}
+.act{grid-column:span 12;display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}
+.act button{min-height:50px;padding:0 24px;border:0;border-radius:3px;cursor:pointer;background:var(--btn);color:var(--btnink);font-weight:700}
+.act button.alt{background:var(--field);color:var(--ink)}
+#msg{grid-column:span 12;font-weight:500}
+</style>
+<div class="wrap main">
+<section>
+<h1>About your business</h1>
+<p class="intro">Change the country to see the fields update. The companies are made-up samples.</p>
+<form id="kyb" class="hl" novalidate></form>
+</section>
+<style>
+aside{background:var(--panel);color:#f3f1ff;border-radius:6px;padding:24px;position:sticky;top:20px}
+@media(max-width:860px){aside{position:static}}
+aside p{color:#bdb8d8;margin:8px 0 16px;font-size:15px}
+aside pre{margin:0;font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+aside .k{color:#bdb8d8}aside .d{color:#ffd76a}
+.tog{display:flex;gap:10px;align-items:center;min-height:44px;margin-bottom:12px;cursor:pointer}
+</style>
+<div>
+<label class="tog"><input type="checkbox" id="hl" checked> Highlight fields that change by country</label>
+<aside>
+<h2>What gets stored</h2>
+<p>The field names stay the same for every country. Only the values in yellow follow country rules.</p>
+<pre class="mono" id="rec"></pre>
+</aside>
+</div>
+</div>
+<style>
+.cmp{background:var(--field)}
+.cmp p{color:var(--soft);margin:8px 0 20px;max-width:68ch}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:940px;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid light-dark(#dcd9e8,#3b3760)}
+th.name{color:var(--ink);font-weight:500;width:130px;position:sticky;left:0;background:var(--field)}
+tr.on td,tr.on th.name{background:var(--mark)}td small{display:block;font-size:13px;color:var(--soft)}
+.find{max-width:320px;margin-bottom:16px}.find label{display:block;font-size:14px;color:var(--soft);margin-bottom:6px}.find input{width:100%;height:48px;border:0;border-radius:3px;background:var(--bg);padding:0 14px}
+tbody button{text-align:left;background:none;border:0;padding:0;min-height:44px;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+</style>
+<div class="cmp"><div class="wrap">
+<h2>All 30 EEA countries</h2>
+<p>27 EU countries plus Iceland, Liechtenstein and Norway. Select a name to load it in the form. The formats are for the prototype and check the pattern only, not check digits, so confirm them with your KYB provider before launch.</p>
+<div class="find"><label for="find">Find a country</label><input id="find" type="search" autocomplete="off"></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Country comparison"><table id="tbl"></table></div>
+</div></div>
+<script>
+{
+const C={
+DE:{n:'Germany',forms:['GmbH','UG (haftungsbeschränkt)','AG','GmbH & Co. KG','KG','OHG','e.K.','eG','PartG','Other'],
+ reg:'Handelsregister number',regEx:'214882 B',regRe:/^\d{1,6}[A-Z]{0,3}$/,regHint:'Up to 6 digits, sometimes with a letter',auth:null,
+ vat:'VAT ID (USt-IdNr.)',vatEx:'DE 318 445 902',vatRe:/^DE\d{9}$/,vatHint:'DE + 9 digits',
+ tax:'Tax number (Steuernummer)',taxEx:'30/123/45678',taxRe:/^\d{10,13}$/,taxHint:'10 to 13 digits',
+ pc:'Postcode',pcRe:/^\d{5}$/,pcHint:'5 digits',doc:'Handelsregister extract',
+ s:{name:'Lumen Studio GmbH',form:'GmbH',rt:'HRB',reg:'214882 B',court:'Berlin (Charlottenburg)',vat:'DE 318 445 902',tax:'30/123/45678',date:'2019-03-14',ind:'74',street:'Oranienstraße',no:'24',pc:'10999',city:'Berlin'}},
+FR:{n:'France',forms:['SAS','SASU','SARL','EURL','SA','SNC','SCI','Entreprise individuelle','Other'],
+ reg:'SIREN number',regEx:'842 617 395',regRe:/^\d{9}$/,regHint:'9 digits',auth:'Registre du commerce et des sociétés',
+ vat:'VAT number (TVA)',vatEx:'FR 27 842 617 395',vatRe:/^FR[0-9A-Z]{2}\d{9}$/,vatHint:'FR + 2 characters + SIREN',
+ pc:'Postcode',pcRe:/^\d{5}$/,pcHint:'5 digits',doc:'Kbis extract',noFirst:1,
+ s:{name:'Atelier Mirabelle SAS',form:'SAS',reg:'842 617 395',vat:'FR 27 842 617 395',date:'2018-09-03',ind:'74',street:'Rue Oberkampf',no:'58',pc:'75011',city:'Paris'}},
+NL:{n:'Netherlands',forms:['B.V.','N.V.','V.O.F.','C.V.','Eenmanszaak','Coöperatie','Stichting','Other'],
+ reg:'KVK number',regEx:'74218356',regRe:/^\d{8}$/,regHint:'8 digits',auth:'Kamer van Koophandel',
+ vat:'VAT ID (btw-id)',vatEx:'NL 812345678 B01',vatRe:/^NL\d{9}B\d{2}$/,vatHint:'NL + 9 digits + B + 2 digits',
+ tax:'RSIN',taxEx:'812345678',taxRe:/^\d{9}$/,taxHint:'9 digits',
+ pc:'Postcode',pcRe:/^\d{4}[A-Z]{2}$/,pcHint:'4 digits + 2 letters',doc:'KVK extract',
+ s:{name:'Noordlicht Media B.V.',form:'B.V.',reg:'74218356',vat:'NL 812345678 B01',tax:'812345678',date:'2019-02-11',ind:'62',street:'Prinsengracht',no:'310',pc:'1016 HX',city:'Amsterdam'}},
+IE:{n:'Ireland',forms:['LTD','DAC','PLC','CLG','Unlimited company','Limited partnership','Sole trader','Other'],
+ reg:'CRO number',regEx:'684215',regRe:/^\d{1,7}$/,regHint:'Up to 7 digits',auth:'Companies Registration Office',
+ vat:'VAT number',vatEx:'IE 3628471KH',vatRe:/^IE\d[0-9A-Z+*]\d{5}[A-Z]{1,2}$/,vatHint:'IE + 8 or 9 characters',
+ tax:'Tax reference number (TRN)',taxEx:'3628471KH',taxRe:/^\d{7}[A-Z]{1,2}$/,taxHint:'7 digits + 1 or 2 letters',
+ pc:'Eircode',pcRe:/^[A-Z]\d[0-9W][0-9A-Z]{4}$/,pcHint:'7 characters, such as D02 X285',doc:'CRO company printout',noFirst:1,
+ s:{name:'Harbour Loom Limited',form:'LTD',reg:'684215',vat:'IE 3628471KH',tax:'3628471KH',date:'2020-01-22',ind:'47',street:'Camden Street Lower',no:'41',pc:'D02 X285',city:'Dublin 2',region:'Dublin'}},
+NO:{n:'Norway',forms:['AS','ASA','ENK','ANS','DA','NUF','SA','Other'],
+ reg:'Organisation number (organisasjonsnummer)',regEx:'987 654 321',regRe:/^\d{9}$/,regHint:'9 digits',auth:'Brønnøysund Register Centre',
+ vat:'VAT number (MVA)',vatEx:'987 654 321 MVA',vatRe:/^\d{9}MVA$/,vatHint:'Organisation number + MVA',
+ pc:'Postcode',pcRe:/^\d{4}$/,pcHint:'4 digits',doc:'Firmaattest (company certificate)',
+ s:{name:'Fjordlys Design AS',form:'AS',reg:'987 654 321',date:'2017-06-19',ind:'74',street:'Markveien',no:'35',pc:'0554',city:'Oslo'}}
+};
+
+// Add a country: one row here is all it takes. inc = which number the VAT number is normally built from.
+// [name, legal forms, register label, example, pattern, hint, register, VAT label, example, pattern, hint, tax [label, example, pattern, hint] or 0, inc, postcode pattern, hint, document, sample, extras]
+const MORE={
+AT:['Austria',['GmbH','FlexCo','AG','KG','OG','e.U.'],'Firmenbuch number','FN 123456 a',/^(FN)?\d{1,6}[A-Z]$/,'FN + up to 6 digits + letter','Firmenbuch','VAT ID (UID)','ATU12345678',/^ATU\d{8}$/,'ATU + 8 digits',['Tax number (Steuernummer)','12 345/6789',/^\d{9}$/,'9 digits'],0,/^\d{4}$/,'4 digits','Firmenbuch extract',{name:'Alpenblick Handel GmbH',street:'Neubaugasse',no:'12',pc:'1070',city:'Wien'}],
+BE:['Belgium',['BV/SRL','NV/SA','CV/SC','VOF/SNC','CommV/SComm','Sole trader'],'Enterprise number (KBO/BCE)','0123.456.789',/^[01]\d{9}$/,'10 digits, starting with 0 or 1','Crossroads Bank for Enterprises','VAT number (btw/TVA)','BE 0123.456.789',/^BE[01]\d{9}$/,'BE + enterprise number',0,'reg',/^\d{4}$/,'4 digits','KBO/BCE extract',{name:'Scheldt Works BV',street:'Kammenstraat',no:'18',pc:'2000',city:'Antwerpen'}],
+BG:['Bulgaria',['EOOD','OOD','EAD','AD','ET','SD','KD'],'UIC (EIK)','123456789',/^(\d{9}|\d{13})$/,'9 digits (13 for branches)','Commercial Register, Registry Agency','VAT number (DDS)','BG123456789',/^BG\d{9,10}$/,'BG + 9 or 10 digits',0,'reg',/^\d{4}$/,'4 digits','Commercial Register certificate',{name:'Vitosha Trade EOOD',street:'Graf Ignatiev Street',no:'20',pc:'1000',city:'Sofia'}],
+HR:['Croatia',['d.o.o.','j.d.o.o.','d.d.','j.t.d.','k.d.','Obrt'],'Court register number (MBS)','080123456',/^\d{9}$/,'9 digits','Sudski registar','VAT ID (PDV-ID)','HR12345678901',/^HR\d{11}$/,'HR + OIB',['OIB','12345678901',/^\d{11}$/,'11 digits'],'tax',/^\d{5}$/,'5 digits','Court register extract',{name:'Jadran Studio d.o.o.',street:'Ilica',no:'40',pc:'10000',city:'Zagreb'}],
+CY:['Cyprus',['Ltd','PLC','General partnership','Limited partnership','Sole trader'],'Registration number (HE)','HE 123456',/^(HE|C|O|P)?\d{1,8}$/,'HE + digits','Registrar of Companies','VAT number','CY12345678X',/^CY\d{8}[A-Z]$/,'CY + 8 digits + letter',['Tax identification code (TIC)','12345678X',/^\d{8}[A-Z]$/,'8 digits + letter'],0,/^\d{4}$/,'4 digits','Certificate of incorporation',{name:'Aphrodite Services Ltd',street:'Ledra Street',no:'15',pc:'1011',city:'Nicosia'}],
+CZ:['Czechia',['s.r.o.','a.s.','v.o.s.','k.s.','Družstvo','OSVČ (sole trader)'],'IČO','12345678',/^\d{8}$/,'8 digits','Obchodní rejstřík','VAT number (DIČ)','CZ12345678',/^CZ\d{8,10}$/,'CZ + 8 to 10 digits',0,'reg',/^\d{5}$/,'5 digits','Commercial Register extract',{name:'Vltava Digital s.r.o.',street:'Vodičkova',no:'30',pc:'110 00',city:'Praha'}],
+DK:['Denmark',['ApS','A/S','I/S','K/S','P/S','Enkeltmandsvirksomhed'],'CVR number','12345678',/^\d{8}$/,'8 digits','Central Business Register (CVR)','VAT number (moms)','DK12345678',/^DK\d{8}$/,'DK + CVR number',0,'reg',/^\d{4}$/,'4 digits','CVR extract',{name:'Nordhavn Design ApS',street:'Vesterbrogade',no:'45',pc:'1620',city:'København'}],
+EE:['Estonia',['OÜ','AS','TÜ','UÜ','FIE'],'Registry code (registrikood)','12345678',/^\d{8}$/,'8 digits','e-Business Register','VAT number (KMKR)','EE123456789',/^EE\d{9}$/,'EE + 9 digits',0,0,/^\d{5}$/,'5 digits','e-Business Register extract',{name:'Tallinna Tarkvara OÜ',street:'Pikk',no:'22',pc:'10133',city:'Tallinn'}],
+FI:['Finland',['Oy','Oyj','Ky','Ay','Osuuskunta','Toiminimi'],'Business ID (Y-tunnus)','1234567-8',/^\d{8}$/,'7 digits, hyphen, check digit','Trade Register (PRH)','VAT number (ALV)','FI12345678',/^FI\d{8}$/,'FI + Business ID without the hyphen',0,'reg',/^\d{5}$/,'5 digits','Trade Register extract',{name:'Järvi Labs Oy',street:'Fredrikinkatu',no:'33',pc:'00120',city:'Helsinki'}],
+GR:['Greece',['IKE (PC)','EPE (Ltd)','AE (SA)','OE','EE','Sole trader'],'GEMI number','123456789000',/^\d{12}$/,'12 digits','General Commercial Registry (GEMI)','VAT number (FPA)','EL123456789',/^EL\d{9}$/,'EL (not GR) + AFM',['Tax number (AFM)','123456789',/^\d{9}$/,'9 digits'],'tax',/^\d{5}$/,'5 digits','GEMI certificate',{name:'Aegean Craft IKE',street:'Ermou',no:'50',pc:'105 63',city:'Athina'}],
+HU:['Hungary',['Kft.','Zrt.','Nyrt.','Bt.','Kkt.','Egyéni vállalkozó'],'Company register number (cégjegyzékszám)','01-09-123456',/^\d{10}$/,'2 + 2 + 6 digits','Cégjegyzék','EU VAT number','HU12345678',/^HU\d{8}$/,'HU + first 8 digits of the tax number',['Tax number (adószám)','12345678-2-41',/^\d{11}$/,'11 digits'],'tax',/^\d{4}$/,'4 digits','Company register extract (cégkivonat)',{name:'Duna Kreatív Kft.',street:'Király utca',no:'26',pc:'1061',city:'Budapest'}],
+IS:['Iceland',['ehf.','hf.','sf.','slhf.','Sole trader'],'Kennitala','501234-5670',/^\d{10}$/,'10 digits','Register of Enterprises','VAT number (VSK)','123456',/^\d{5,6}$/,'5 or 6 digits. Not covered by the EU VIES check',0,0,/^\d{3}$/,'3 digits','Register of Enterprises certificate',{name:'Norðurljós Studio ehf.',street:'Laugavegur',no:'28',pc:'101',city:'Reykjavík'}],
+IT:['Italy',['S.r.l.','S.r.l.s.','S.p.A.','S.a.s.','S.n.c.','Ditta individuale'],'Codice fiscale','12345678901',/^(\d{11}|[A-Z0-9]{16})$/,'11 digits (16 characters for sole traders)','Registro delle Imprese','VAT number (partita IVA)','IT12345678901',/^IT\d{11}$/,'IT + 11 digits',0,0,/^\d{5}$/,'5 digits','Visura camerale',{name:'Bottega Lario S.r.l.',street:'Via Torino',no:'21',pc:'20123',city:'Milano',region:'MI',x2:'MI-1234567'},{region:'Province (optional)',x2:['REA number','MI-1234567',/^[A-Z]{2}\d{6,7}$/,'Province code + 6 or 7 digits']}],
+LV:['Latvia',['SIA','AS','KS','PS','IK'],'Registration number (reģistrācijas numurs)','40001234567',/^\d{11}$/,'11 digits','Uzņēmumu reģistrs','VAT number (PVN)','LV40001234567',/^LV\d{11}$/,'LV + 11 digits',0,'reg',/^(LV)?\d{4}$/,'LV- + 4 digits','Enterprise Register extract',{name:'Baltijas Koks SIA',street:'Brīvības iela',no:'60',pc:'LV-1011',city:'Rīga'}],
+LI:['Liechtenstein',['AG','GmbH','Anstalt','Stiftung','Treuunternehmen','Einzelfirma'],'Register number','FL-0001.234.567-8',/^FL\d{11}$/,'FL + 11 digits','Handelsregister Liechtenstein','VAT number (MWST)','12345',/^\d{1,6}$/,'Up to 6 digits. Not covered by the EU VIES check',['Tax number (PEID)','1234567',/^\d{1,12}$/,'Up to 12 digits'],0,/^\d{4}$/,'4 digits','Handelsregister extract',{name:'Rheintal Service AG',street:'Landstrasse',no:'14',pc:'9490',city:'Vaduz'}],
+LT:['Lithuania',['UAB','MB','AB','IĮ','TŪB','KŪB'],'Company code (įmonės kodas)','123456789',/^\d{6,9}$/,'9 digits (some older codes are shorter)','Juridinių asmenų registras','VAT number (PVM)','LT123456789',/^LT(\d{9}|\d{12})$/,'LT + 9 or 12 digits',0,0,/^(LT)?\d{5}$/,'LT- + 5 digits','Register of Legal Entities extract',{name:'Vilniaus Linija UAB',street:'Pilies gatvė',no:'16',pc:'LT-01123',city:'Vilnius'}],
+LU:['Luxembourg',['S.à r.l.','S.à r.l.-S','S.A.','SCS','SCSp','SNC'],'RCS number','B123456',/^[A-Z]\d{1,7}$/,'Letter + digits, usually B','Registre de commerce et des sociétés','VAT number (TVA)','LU12345678',/^LU\d{8}$/,'LU + 8 digits',['Matricule','20191234567',/^\d{11}$/,'11 digits'],0,/^L?\d{4}$/,'L- + 4 digits','RCS extract',{name:'Alzette Conseil S.à r.l.',street:'Grand-Rue',no:'32',pc:'L-1660',city:'Luxembourg'},{noFirst:1}],
+MT:['Malta',['Ltd','PLC','Partnership en nom collectif','Partnership en commandite','Sole trader'],'Registration number','C 12345',/^C\d{1,6}$/,'C + up to 6 digits','Malta Business Registry','VAT number','MT12345678',/^MT\d{8}$/,'MT + 8 digits',['Income tax number','123456789',/^\d{9}$/,'9 digits'],0,/^[A-Z]{3}\d{4}$/,'3 letters + 4 digits','Certificate of registration',{name:'Grand Harbour Media Ltd',street:'Republic Street',no:'70',pc:'VLT 1111',city:'Valletta'},{noFirst:1}],
+PL:['Poland',['Sp. z o.o.','P.S.A.','S.A.','Sp. k.','Sp. j.','Sole trader (JDG)'],'KRS number','0000123456',/^\d{10}$/,'10 digits','Krajowy Rejestr Sądowy','EU VAT number','PL1234567890',/^PL\d{10}$/,'PL + NIP',['Tax number (NIP)','123-456-78-90',/^\d{10}$/,'10 digits'],'tax',/^\d{5}$/,'5 digits, such as 00-950','KRS extract',{name:'Wisła Studio Sp. z o.o.',street:'ul. Chmielna',no:'20',pc:'00-020',city:'Warszawa',x2:'123456789'},{x2:['REGON','123456789',/^(\d{9}|\d{14})$/,'9 digits (14 for local units)']}],
+PT:['Portugal',['Lda.','Unipessoal Lda.','S.A.','SNC','ENI (sole trader)'],'NIPC','512345678',/^\d{9}$/,'9 digits','Registo Comercial','VAT number (IVA)','PT512345678',/^PT\d{9}$/,'PT + NIPC',0,'reg',/^\d{7}$/,'7 digits, such as 1100-148','Certidão permanente',{name:'Tejo Criativo Lda.',street:'Rua da Prata',no:'80',pc:'1100-420',city:'Lisboa'}],
+RO:['Romania',['SRL','SRL-D','SA','SNC','SCS','PFA (sole trader)'],'Trade Register number','J40/1234/2019',/^[JFC]\d{6,14}$/,'J + digits, such as J40/1234/2019','Registrul Comerțului (ONRC)','VAT number (TVA)','RO12345678',/^RO\d{2,10}$/,'RO + CUI',['Tax code (CUI)','12345678',/^\d{2,10}$/,'2 to 10 digits'],'tax',/^\d{6}$/,'6 digits','ONRC certificate (certificat constatator)',{name:'Carpat Digital SRL',street:'Calea Victoriei',no:'100',pc:'010091',city:'București'},{region:'County (optional)'}],
+SK:['Slovakia',['s.r.o.','a.s.','j.s.a.','k.s.','v.o.s.','Sole trader'],'IČO','12345678',/^\d{8}$/,'8 digits','Obchodný register','VAT number (IČ DPH)','SK1234567890',/^SK\d{10}$/,'SK + DIČ',['Tax number (DIČ)','1234567890',/^\d{10}$/,'10 digits'],'tax',/^\d{5}$/,'5 digits','Commercial Register extract',{name:'Dunaj Partner s.r.o.',street:'Obchodná',no:'25',pc:'811 06',city:'Bratislava'}],
+SI:['Slovenia',['d.o.o.','d.d.','d.n.o.','k.d.','s.p.'],'Registration number (matična številka)','1234567000',/^\d{7}(\d{3})?$/,'10 digits (or the first 7)','Poslovni register (AJPES)','VAT ID (ID za DDV)','SI12345678',/^SI\d{8}$/,'SI + tax number',['Tax number (davčna številka)','12345678',/^\d{8}$/,'8 digits'],'tax',/^\d{4}$/,'4 digits','AJPES register extract',{name:'Sava Oblikovanje d.o.o.',street:'Trubarjeva cesta',no:'35',pc:'1000',city:'Ljubljana'}],
+ES:['Spain',['S.L.','S.L.U.','S.A.','S.L.N.E.','S.C.','Autónomo'],'NIF','B12345678',/^[0-9A-Z]\d{7}[0-9A-Z]$/,'Letter + 7 digits + check character','Registro Mercantil','VAT number (NIF-IVA)','ESB12345678',/^ES[0-9A-Z]\d{7}[0-9A-Z]$/,'ES + NIF',0,'reg',/^\d{5}$/,'5 digits','Registro Mercantil extract',{name:'Taller Levante S.L.',street:'Calle de Colón',no:'44',pc:'46004',city:'Valencia'},{region:'Province (optional)'}],
+SE:['Sweden',['AB','HB','KB','Ekonomisk förening','Enskild firma'],'Organisation number (organisationsnummer)','551234-5678',/^\d{10}$/,'10 digits','Bolagsverket','VAT number (moms)','SE551234567801',/^SE\d{12}$/,'SE + organisation number + 01',0,'reg',/^\d{5}$/,'5 digits','Registration certificate (registreringsbevis)',{name:'Norrsken Form AB',street:'Götgatan',no:'48',pc:'118 26',city:'Stockholm'}]
+};
+C.FR.inc='reg';C.IE.region='County (optional)';
+for(const[k,a]of Object.entries(MORE)){
+ const[n,forms,reg,regEx,regRe,regHint,auth,vat,vatEx,vatRe,vatHint,t,inc,pcRe,pcHint,doc,s,x]=a;
+ C[k]={n,forms:[...forms,'Other'],reg,regEx,regRe,regHint,auth,vat,vatEx,vatRe,vatHint,...(t?{tax:t[0],taxEx:t[1],taxRe:t[2],taxHint:t[3]}:{}),inc,pc:'Postcode',pcRe,pcHint,doc,...x,
+  s:{form:forms[0],reg:regEx,vat:vatEx,...(t?{tax:t[1]}:{}),date:'2019-05-06',ind:'74',...s}};
+}
+const KS=Object.keys(C).sort((a,b)=>C[a].n.localeCompare(C[b].n));
+const IND=[['10','Food manufacturing'],['41','Building construction'],['46','Wholesale'],['47','Retail'],['49','Land transport'],['56','Food & drink services'],['62','Software & IT services'],['69','Legal & accounting'],['74','Design & creative services']];
+const RT={HRB:'HRB (companies)',HRA:'HRA (partnerships, sole traders)',GnR:'GnR (cooperatives)',PR:'PR (professional partnerships)'};
+const RTF={'GmbH':'HRB','UG (haftungsbeschränkt)':'HRB','AG':'HRB','GmbH & Co. KG':'HRA','KG':'HRA','OHG':'HRA','e.K.':'HRA','eG':'GnR','PartG':'PR'};
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const strip=s=>(s||'').toUpperCase().replace(/[\s./-]/g,'');
+const fresh=()=>Object.fromEntries(Object.keys(C).map(k=>[k,{...C[k].s}]));
+let S={cur:'DE',hl:true,d:fresh()},checked=false;
+const D=()=>S.d[S.cur],K=()=>C[S.cur];
+const vatOf=()=>S.cur==='NO'?(D().reg?D().reg.trim()+' MVA':''):D().vat;
+
+// returns [kind,text] for one field
+function check(id){
+ const c=K(),d=D(),v=(id==='vat'?vatOf():d[id])||'';
+ const need={name:1,form:1,reg:1,court:1,date:1,ind:1,street:1,no:1,pc:1,city:1,vat:!d.novat,trade:1,bstreet:1,bpc:1,bcity:1,bcountry:1};
+ const names={bcountry:'country',court:'register court'};
+ if(!String(v).trim())return need[id]&&checked?['err','Enter the '+(names[id]||'missing detail')]:hint(id);
+ const r={reg:[c.regRe,c.regHint],vat:[c.vatRe,c.vatHint],tax:[c.taxRe,c.taxHint],pc:[c.pcRe,c.pcHint],x2:c.x2&&[c.x2[2],c.x2[3]]}[id];
+ if(r&&r[0]&&!r[0].test(strip(v)))return['warn','Check this. Expected: '+r[1]];
+ if(id==='vat'&&c.inc){const a=strip(v).slice(2),b=strip(d[c.inc]);if(b&&!a.includes(b)&&!b.includes(a))return['warn','Check this. It normally matches the '+c[c.inc]]}
+ if(id==='date'&&new Date(v+'T00:00')>new Date())return['warn','Check this. The date is in the future'];
+ return hint(id);
+}
+function hint(id){
+ const c=K();
+ if(id==='reg')return['',c.regHint+(c.tax?'':'. Also used as the tax number')];
+ if(id==='vat')return['',S.cur==='NO'?'Filled in from the organisation number':c.vatHint];
+ if(id==='tax')return['','Optional. '+c.taxHint];
+ if(id==='x2')return['','Optional. '+c.x2[3]];
+ if(id==='pc')return['',c.pcHint];
+ return['',''];
+}
+const wrap=(id,label,w,v,ctl)=>{const[k,t]=check(id);return`<div class="f ${w} ${v?'v':''}"><label for="${id}">${esc(label)}</label>${ctl}<div class="note ${k}" id="${id}-n" aria-live="polite">${esc(t)}</div></div>`};
+const inp=(id,label,w='',v=0,x='')=>wrap(id,label,w,v,`<input id="${id}" aria-describedby="${id}-n" autocomplete="off" value="${esc(id==='vat'?vatOf():D()[id])}" ${x}>`);
+const sel=(id,label,opts,w='',v=0)=>wrap(id,label,w,v,`<select id="${id}" aria-describedby="${id}-n"><option value="">Select</option>${opts.map(([a,b])=>`<option value="${esc(a)}" ${D()[id]===a?'selected':''}>${esc(b)}</option>`).join('')}</select>`);
+const chk=(id,label)=>`<label class="c"><input type="checkbox" id="${id}" ${D()[id]?'checked':''}> ${label}</label>`;
+const mono='class="mono"';
+
+function draw(){
+ const c=K(),d=D(),de=S.cur==='DE',act=document.activeElement?.id;
+ const no=inp('no','Building number','w4'),st=inp('street','Street','w8');
+ $('kyb').className=S.hl?'hl':'';$('hl').checked=S.hl;
+ $('kyb').innerHTML=
+ `<div class="f"><label for="country">Country of registration</label><select id="country">${KS.map(k=>`<option value="${k}" ${k===S.cur?'selected':''}>${C[k].n}</option>`).join('')}</select></div>`
+ +inp('name','Legal name')
+ +chk('hastrade','We trade under a different name')+(d.hastrade?inp('trade','Trade name'):'')
+ +sel('form','Legal form',c.forms.map(f=>[f,f]),'w6',1)
+ +inp('date','Date of incorporation','w6',0,'type="date"')
+ +(de?sel('rt','Register type',Object.entries(RT),'w5',1)+inp('reg',c.reg,'w7',1,mono+` placeholder="${c.regEx}"`)+inp('court','Register court (Amtsgericht)','',1,'placeholder="Berlin (Charlottenburg)"')
+   :inp('reg',c.reg,'',1,mono+` placeholder="${c.regEx}"`))
+ +(c.x2?inp('x2',c.x2[0],'',1,mono+` placeholder="${c.x2[1]}"`):'')
+ +(d.novat?'':inp('vat',c.vat,c.tax?'w6':'',1,mono+` placeholder="${c.vatEx}" ${S.cur==='NO'?'readonly':''}`))
+ +(c.tax?inp('tax',c.tax,d.novat?'':'w6',1,mono+` placeholder="${c.taxEx}"`):'')
+ +chk('novat','We don’t have a VAT number')
+ +sel('ind','Industry',IND)
+ +'<div class="sub">Registered address</div>'
+ +(c.noFirst?no+st:st+no)
+ +(c.region?inp('city','City or town','w6')+inp('region',c.region,'w6',1)+inp('pc',c.pc,'',1):inp('pc',c.pc,'w4',1)+inp('city','City','w8'))
+ +chk('hasbiz','We operate from a different address')
+ +(d.hasbiz?inp('bstreet','Business address: street and number')+inp('bpc','Postcode','w4')+inp('bcity','City','w8')+inp('bcountry','Country'):'')
+ +`<div class="f v"><label for="doc">${esc(c.doc)}</label><div class="file"><input type="file" id="doc" accept=".pdf,image/*"></div><div class="note">${d.doc?'Selected: '+esc(d.doc)+'. ':''}Only needed if the register lookup finds no match. Nothing is uploaded here.</div></div>`
+ +'<div class="act"><button type="submit">Continue</button><button type="button" class="alt" id="clear">Clear fields</button><button type="button" class="alt" id="sample">Load sample</button></div><div id="msg" role="status"></div>';
+ if(act&&$(act))$(act).focus();
+ rec();table();
+}
+function rec(){
+ const c=K(),d=D(),n=v=>v&&String(v).trim()?String(v).trim():null,de=S.cur==='DE';
+ const rows=[['country_of_registration',S.cur],['legal_name',n(d.name)],['trade_name',d.hastrade?n(d.trade):null],['legal_form',n(d.form),1],['incorporation_date',n(d.date)],
+ ['registration_type',de?n(d.rt):null,1],['registration_number',n(strip(d.reg)),1],['secondary_registration_number',c.x2?n(strip(d.x2)):null,1],['registration_authority',de?(n(d.court)?'Amtsgericht '+d.court.trim():null):c.auth,1],
+ ['vat_number',d.novat?null:n(strip(vatOf())),1],['tax_number',n(strip(c.tax?d.tax:d.reg)),1],['industry_nace',n(d.ind)],
+ ['registered_address',[['street',n(d.street)],['building_number',n(d.no)],['postcode',n(d.pc),1],['city',n(d.city)],['region',c.region?n(d.region):null,1],['country',S.cur]]],
+ ['business_address',d.hasbiz?[['street',n(d.bstreet)],['postcode',n(d.bpc)],['city',n(d.bcity)],['country',n(d.bcountry)]]:null],
+ ['registration_document',n(d.doc),1]];
+ const out=(r,p)=>'{\n'+r.map(([k,v,x])=>`${p}  <span class="k">"${k}"</span>: ${Array.isArray(v)?out(v,p+'  '):`<span class="${x?'d':''}">${esc(JSON.stringify(v))}</span>`}`).join(',\n')+'\n'+p+'}';
+ $('rec').innerHTML=out(rows,'');
+}
+function table(){
+ const q=$('find').value.trim().toLowerCase(),L=KS.filter(k=>C[k].n.toLowerCase().includes(q));
+ const cell=c=>[c.reg+'|'+c.regHint,c===C.DE?'Register type, court|':c.x2?c.x2[0]+' (optional)|':'None|',c.vatHint+'|',c.tax?c.tax+'|'+c.taxHint:'Same as register number|',(c.pc==='Eircode'?'Eircode, ':'')+c.pcHint+'|',c.doc+'|'];
+ $('tbl').innerHTML='<thead><tr>'+['Country','Register number','Extra register fields','VAT number','Separate tax number','Postcode','Register document'].map((t,i)=>`<th scope="col" ${i?'':'class="name"'}>${t}</th>`).join('')+'</tr></thead><tbody>'+(L.map(k=>`<tr ${k===S.cur?'class="on"':''}><th class="name" scope="row"><button type="button" data-k="${k}">${C[k].n}</button></th>${cell(C[k]).map(t=>{const[x,y]=t.split('|');return`<td>${esc(x)}${y?`<small>${esc(y)}</small>`:''}</td>`}).join('')}</tr>`).join('')||'<tr><td colspan="7">No EEA country matches that name.</td></tr>')+'</tbody>';
+}
+function note(id){const e=$(id+'-n');if(!e)return;const[k,t]=check(id);e.className='note '+k;if(e.textContent!==t)e.textContent=t}
+function go(k){S.cur=k;checked=false;draw()}
+$('kyb').addEventListener('input',e=>{
+ const t=e.target;if(t.type==='checkbox'||t.tagName==='SELECT'||t.type==='file')return;
+ D()[t.id]=t.value;$('msg').textContent='';
+ if(t.id==='reg'&&S.cur==='NO'&&$('vat'))$('vat').value=vatOf();
+ for(const i of new Set([t.id,'vat']))note(i);
+ rec();
+});
+$('kyb').addEventListener('change',e=>{
+ const t=e.target;
+ if(t.id==='country')return go(t.value);
+ if(t.type==='file'){D().doc=t.files[0]?.name||'';return draw()}
+ if(t.type==='checkbox'){D()[t.id]=t.checked;return draw()}
+ if(t.tagName==='SELECT'){D()[t.id]=t.value;if(t.id==='form'&&S.cur==='DE'&&RTF[t.value])D().rt=RTF[t.value];draw()}
+});
+$('kyb').addEventListener('submit',e=>{
+ e.preventDefault();checked=true;draw();
+ const er=document.querySelectorAll('.note.err'),wa=document.querySelectorAll('.note.warn');
+ $('msg').textContent=er.length?`${er.length} required ${er.length>1?'fields are':'field is'} empty.`:wa.length?`${wa.length} ${wa.length>1?'fields need':'field needs'} a second look, but you can still continue.`:'All set. In the real app, the directors step comes next.';
+ if(er.length)$(er[0].id.slice(0,-2)).focus();
+});
+$('kyb').addEventListener('click',e=>{
+ if(e.target.id==='clear'){S.d[S.cur]={};checked=false;draw()}
+ if(e.target.id==='sample'){S.d[S.cur]={...K().s};checked=false;draw()}
+});
+$('hl').addEventListener('change',e=>{S.hl=e.target.checked;$('kyb').className=S.hl?'hl':''});
+$('find').addEventListener('input',table);
+$('tbl').addEventListener('click',e=>{const k=e.target.dataset?.k;if(k){go(k);$('country').focus();$('kyb').scrollIntoView({block:'start'})}});
+const start=d=>{if(d&&d.d&&C[d.cur])S={...d,d:{...fresh(),...d.d}};draw()};
+const h=window.claude?.hot;h?.snapshot?.(()=>S);
+draw();
+if(h?.ready)h.ready(start);else if(h?.data)start(h.data);
+}
+</script>
+</body>
+</html>
