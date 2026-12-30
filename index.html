@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>EEA business onboarding form</title>
-<meta name="claude:search" content="Clickable prototype of a business onboarding (KYB) form for a corporate banking app. Choosing any of the 30 EEA countries changes the labels, formats, legal forms and extra fields. A live panel shows the record that is stored, and a table compares all countries. White form with soft lilac-grey fields.">
+<meta name="claude:search" content="Clickable prototype of a business onboarding (KYB) form for a corporate banking app. A country code dropdown with all 30 EEA countries sets the country, which changes the labels, formats, legal forms and extra fields. A live panel shows the record that is stored, and a table compares all countries. White form with soft lilac-grey fields.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reddit+Sans:wght@400;500;700&family=Reddit+Mono:wght@400;500&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#14122a);--ink:light-dark(#12102b,#f3f1ff);--soft:light-dark(#5d5977,#b3aecd);--field:light-dark(#f3f2f7,#232040);--mark:light-dark(#ffefb8,#4a3d12);--panel:light-dark(#12102b,#0b0a1a);--err:light-dark(#b3202c,#ff9ba0);--warn:light-dark(#7d5200,#f3c864);--btn:light-dark(#12102b,#f3f1ff);--btnink:light-dark(#fff,#12102b)}
@@ -48,7 +48,21 @@ input[type=checkbox]{width:20px;height:20px;accent-color:light-dark(#12102b,#a79
 <div class="wrap main">
 <section>
 <h1>About your business</h1>
-<p class="intro">Change the country to see the fields update. The companies are made-up samples.</p>
+<p class="intro">Choose a country code to set the country and its fields. The companies are made-up samples.</p>
+<style>
+[hidden]{display:none!important}
+.top{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:26px}.top .f{grid-column:auto}
+#code{font-weight:700;box-shadow:inset 0 0 0 2px var(--ink)}
+.ph{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px}.top #cname{color:var(--ink);font-weight:700}
+.link{background:none;border:0;padding:0;min-height:44px;margin-top:-8px;justify-self:start;cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:4px}
+</style>
+<div class="top">
+<div class="ph"><div class="f"><label for="code">Country code</label><select id="code"></select></div>
+<div class="f"><label for="phone">Business phone number</label><input id="phone" type="tel" inputmode="tel" autocomplete="off" class="mono"></div></div>
+<div class="f" id="nbox"><label for="cname">Country of registration</label><input id="cname" readonly aria-live="polite"></div>
+<div class="f" id="cbox"><label for="country">Country of registration</label><select id="country"></select></div>
+<button type="button" class="link" id="other"></button>
+</div>
 <form id="kyb" class="hl" novalidate></form>
 </section>
 <style>
@@ -153,6 +167,8 @@ for(const[k,a]of Object.entries(MORE)){
  C[k]={n,forms:[...forms,'Other'],reg,regEx,regRe,regHint,auth,vat,vatEx,vatRe,vatHint,...(t?{tax:t[0],taxEx:t[1],taxRe:t[2],taxHint:t[3]}:{}),inc,pc:'Postcode',pcRe,pcHint,doc,...x,
   s:{form:forms[0],reg:regEx,vat:vatEx,...(t?{tax:t[1]}:{}),date:'2019-05-06',ind:'74',...s}};
 }
+// Phone code to country. No two EEA countries share a code.
+const DIAL={AT:43,BE:32,BG:359,HR:385,CY:357,CZ:420,DK:45,EE:372,FI:358,FR:33,DE:49,GR:30,HU:36,IS:354,IE:353,IT:39,LV:371,LI:423,LT:370,LU:352,MT:356,NL:31,NO:47,PL:48,PT:351,RO:40,SK:421,SI:386,ES:34,SE:46};
 const KS=Object.keys(C).sort((a,b)=>C[a].n.localeCompare(C[b].n));
 const IND=[['10','Food manufacturing'],['41','Building construction'],['46','Wholesale'],['47','Retail'],['49','Land transport'],['56','Food & drink services'],['62','Software & IT services'],['69','Legal & accounting'],['74','Design & creative services']];
 const RT={HRB:'HRB (companies)',HRA:'HRA (partnerships, sole traders)',GnR:'GnR (cooperatives)',PR:'PR (professional partnerships)'};
@@ -160,7 +176,7 @@ const RTF={'GmbH':'HRB','UG (haftungsbeschränkt)':'HRB','AG':'HRB','GmbH & Co. 
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const strip=s=>(s||'').toUpperCase().replace(/[\s./-]/g,'');
 const fresh=()=>Object.fromEntries(Object.keys(C).map(k=>[k,{...C[k].s}]));
-let S={cur:'DE',hl:true,d:fresh()},checked=false;
+let S={cur:'DE',hl:true,code:'DE',num:'30 5550142',manual:false,pick:false,d:fresh()},checked=false;
 const D=()=>S.d[S.cur],K=()=>C[S.cur];
 const vatOf=()=>S.cur==='NO'?(D().reg?D().reg.trim()+' MVA':''):D().vat;
 
@@ -191,13 +207,24 @@ const sel=(id,label,opts,w='',v=0)=>wrap(id,label,w,v,`<select id="${id}" aria-d
 const chk=(id,label)=>`<label class="c"><input type="checkbox" id="${id}" ${D()[id]?'checked':''}> ${label}</label>`;
 const mono='class="mono"';
 
+// Local numbers often start with a 0 that is dropped after the country code. Italy keeps it.
+const e164=()=>{let p=S.num.replace(/\D/g,'');if(S.code!=='IT')p=p.replace(/^0/,'');return p?'+'+DIAL[S.code]+p:''};
+function top(){
+ const list=(sel,f)=>KS.map(k=>`<option value="${k}" ${k===sel?'selected':''}>${f(k)}</option>`).join('');
+ $('code').innerHTML=list(S.code,k=>`+${DIAL[k]} ${C[k].n}`);
+ $('country').innerHTML=list(S.cur,k=>C[k].n);
+ $('cname').value=C[S.cur].n;if($('phone').value!==S.num)$('phone').value=S.num;
+ const p=S.manual||S.pick;$('cbox').hidden=!p;$('nbox').hidden=p;
+ $('other').textContent=p?'Use the country from my phone code':'Registered in another country?';
+}
+function setCode(k){S.code=k;if(!S.manual){S.pick=false;go(k)}else{top();rec()}}
 function draw(){
+ top();
  const c=K(),d=D(),de=S.cur==='DE',act=document.activeElement?.id;
  const no=inp('no','Building number','w4'),st=inp('street','Street','w8');
  $('kyb').className=S.hl?'hl':'';$('hl').checked=S.hl;
  $('kyb').innerHTML=
- `<div class="f"><label for="country">Country of registration</label><select id="country">${KS.map(k=>`<option value="${k}" ${k===S.cur?'selected':''}>${C[k].n}</option>`).join('')}</select></div>`
- +inp('name','Legal name')
+ inp('name','Legal name')
  +chk('hastrade','We trade under a different name')+(d.hastrade?inp('trade','Trade name'):'')
  +sel('form','Legal form',c.forms.map(f=>[f,f]),'w6',1)
  +inp('date','Date of incorporation','w6',0,'type="date"')
@@ -220,7 +247,7 @@ function draw(){
 }
 function rec(){
  const c=K(),d=D(),n=v=>v&&String(v).trim()?String(v).trim():null,de=S.cur==='DE';
- const rows=[['country_of_registration',S.cur],['legal_name',n(d.name)],['trade_name',d.hastrade?n(d.trade):null],['legal_form',n(d.form),1],['incorporation_date',n(d.date)],
+ const rows=[['country_of_registration',S.cur],['country_source',S.manual?'user_selected':'phone_code'],['contact_phone',n(e164())],['legal_name',n(d.name)],['trade_name',d.hastrade?n(d.trade):null],['legal_form',n(d.form),1],['incorporation_date',n(d.date)],
  ['registration_type',de?n(d.rt):null,1],['registration_number',n(strip(d.reg)),1],['secondary_registration_number',c.x2?n(strip(d.x2)):null,1],['registration_authority',de?(n(d.court)?'Amtsgericht '+d.court.trim():null):c.auth,1],
  ['vat_number',d.novat?null:n(strip(vatOf())),1],['tax_number',n(strip(c.tax?d.tax:d.reg)),1],['industry_nace',n(d.ind)],
  ['registered_address',[['street',n(d.street)],['building_number',n(d.no)],['postcode',n(d.pc),1],['city',n(d.city)],['region',c.region?n(d.region):null,1],['country',S.cur]]],
@@ -245,7 +272,6 @@ $('kyb').addEventListener('input',e=>{
 });
 $('kyb').addEventListener('change',e=>{
  const t=e.target;
- if(t.id==='country')return go(t.value);
  if(t.type==='file'){D().doc=t.files[0]?.name||'';return draw()}
  if(t.type==='checkbox'){D()[t.id]=t.checked;return draw()}
  if(t.tagName==='SELECT'){D()[t.id]=t.value;if(t.id==='form'&&S.cur==='DE'&&RTF[t.value])D().rt=RTF[t.value];draw()}
@@ -262,8 +288,17 @@ $('kyb').addEventListener('click',e=>{
 });
 $('hl').addEventListener('change',e=>{S.hl=e.target.checked;$('kyb').className=S.hl?'hl':''});
 $('find').addEventListener('input',table);
-$('tbl').addEventListener('click',e=>{const k=e.target.dataset?.k;if(k){go(k);$('country').focus();$('kyb').scrollIntoView({block:'start'})}});
-const start=d=>{if(d&&d.d&&C[d.cur])S={...d,d:{...fresh(),...d.d}};draw()};
+$('tbl').addEventListener('click',e=>{const k=e.target.dataset?.k;if(k){S.manual=S.pick=false;S.num='';setCode(k);$('code').focus();scrollTo({top:0})}});
+$('code').addEventListener('change',e=>setCode(e.target.value));
+$('phone').addEventListener('input',e=>{
+ S.num=e.target.value;
+ // a pasted full number, such as +33 1 23..., sets the code by itself
+ const m=S.num.trim().match(/^(?:\+|00)\s*(.+)/),k=m&&KS.find(k=>m[1].startsWith(DIAL[k]));
+ if(k){S.num=m[1].slice(String(DIAL[k]).length).trim();setCode(k)}else rec();
+});
+$('country').addEventListener('change',e=>{S.pick=true;S.manual=e.target.value!==S.code;go(e.target.value)});
+$('other').addEventListener('click',()=>{if(S.manual||S.pick){S.manual=S.pick=false;go(S.code);$('code').focus()}else{S.pick=true;top();$('country').focus()}});
+const start=d=>{if(d&&d.d&&C[d.cur])S={manual:false,pick:false,code:d.cur,num:'',hl:true,...d,d:{...fresh(),...d.d}};draw()};
 const h=window.claude?.hot;h?.snapshot?.(()=>S);
 draw();
 if(h?.ready)h.ready(start);else if(h?.data)start(h.data);
